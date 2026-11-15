@@ -184,6 +184,23 @@ code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);bo
 .cmp small{display:block;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .cmp pre{margin:2px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:400 13px/1.5 var(--font-mono);color:var(--ink);white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
 
+/* recap of an earlier challenge */
+.recap{border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.recap summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:48px}
+.recap summary::-webkit-details-marker{display:none}
+.recap-tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 7px;border-radius:5px;background:var(--ink);color:var(--bg)}
+.recap-ttl{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.45}
+.recap-chev{flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);margin:-4px 4px 0 0;transform:rotate(45deg);transition:transform .15s,margin .15s}
+.recap[open] .recap-chev{margin-top:4px;transform:rotate(-135deg)}
+.recap-body{display:grid;gap:8px;padding:2px 12px 14px}
+.recap-body .prose{font-size:15px}
+.recap-body .prose p:last-child{margin-bottom:0}
+.recap-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.recap-body .cell-code{border-radius:8px}
+.recap-body .ed-hl{font-size:14px;line-height:21px}
+.recap-body .ed-hl .l{min-height:21px}
+.recap-open{justify-self:start;min-height:40px;font-size:14px;padding:8px 14px;background:var(--surface)}
+
 /* quiz */
 .quiz{display:grid;gap:18px}
 .quiz h4{margin:0;font:400 18px/1.3 var(--font-display)}
@@ -492,11 +509,13 @@ console.log(n);
 --- text
 > while の条件がずっと true のままだと無限ループになります。このアプリでは5秒で自動的に止まるので、安心して試してください。
 --- challenge js
-1から15までの FizzBuzz を表示しましょう。前のレッスンの判定をループの中に入れればOKです。
+1から15までの数を順に調べて、FizzBuzz を表示しましょう。ルールは、3と5の両方で割り切れれば `"FizzBuzz"`、3だけなら `"Fizz"`、5だけなら `"Buzz"`、どれでもなければその数です。レッスン04で作った1回分の判定を、ループの中に入れればOKです。
 >>> starter
 for (let i = 1; i <= 15; i++) {
   // ここに判定を書く
 }
+>>> recap
+l4
 >>> expect
 1
 2
@@ -1050,6 +1069,8 @@ async function main() {
 }
 
 main();
+>>> recap
+l9
 >>> expect
 ユーザー1
 ユーザー2,ユーザー3
@@ -1258,6 +1279,8 @@ const book = { title: "TS入門", pages: 300 };
 console.log(book.title);
 // scores の合計を表示
 
+>>> recap
+l9
 >>> expect
 TS入門
 247
@@ -1615,6 +1638,8 @@ console.log(longest([1, 2], [1, 2, 3]));
 console.log(last(["a", "b", "c"]));
 console.log(last([1, 2, 3]));
 console.log(last([]));
+>>> recap
+l7
 >>> expect
 c
 3
@@ -1686,6 +1711,8 @@ const todo: Todo = { id: 1, title: "牛乳を買う", done: false };
 const updated = updateTodo(todo, { done: true });
 console.log(updated.done);
 console.log(updated.title);
+>>> recap
+l10
 >>> expect
 true
 牛乳を買う
@@ -1749,6 +1776,8 @@ const cart = [
 
 console.log(calcTotal(cart));
 console.log(calcTotal(cart, { code: "SALE", discount: 1000 }));
+>>> recap
+l18 l9
 >>> expect
 5500
 4500
@@ -1987,6 +2016,7 @@ function parseLessons(src) {
       b.require = (b.parts.require || []).map(r => { const i = r.lastIndexOf(' :: '); return { re: r.slice(0, i), msg: r.slice(i + 4) }; });
       b.hint = (b.parts.hint || []).join('\n');
       b.answer = (b.parts.answer || []).join('\n') + '\n';
+      b.recap = (b.parts.recap || []).join(' ').split(/\s+/).filter(Boolean);
     }
     if (b.type === 'quiz') {
       b.qs = [];
@@ -2302,7 +2332,7 @@ const STAGES = [
 ];
 const stageOf = (l) => STAGES[l.stage - 1];
 const KEY = 'jsts-dojo-v1';
-const DEFAULT_STATE = () => ({ done: {}, passed: {}, quiz: {}, drafts: {}, last: null, playLang: 'js', play: {} });
+const DEFAULT_STATE = () => ({ done: {}, passed: {}, solved: {}, quiz: {}, drafts: {}, last: null, playLang: 'js', play: {} });
 let state = DEFAULT_STATE();
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) state = Object.assign(DEFAULT_STATE(), s); } catch (e) {}
 let saveTimer = null;
@@ -2463,6 +2493,7 @@ function challengeBlock(L, b, bi) {
   const card = h('section', { class: 'challenge block' + (state.passed[L.id] ? ' is-passed' : '') });
   card.append(h('div', { class: 'ch-head' }, h('span', { class: 'chip ' + b.lang }, '練習'), h('h4', {}, 'やってみよう'), h('span', { class: 'passed', html: ICON.check.replace('<svg', '<svg width="14" height="14"') + 'クリア済み' })));
   card.append(h('div', { class: 'prose', html: md(b.prompt) }));
+  for (const rid of b.recap || []) { const r = recapPanel(rid); if (r) card.append(r); }
   const initial = state.drafts[key] != null ? state.drafts[key] : b.starter;
   const verdict = h('div', { class: 'verdict', hidden: true, 'aria-live': 'polite' });
   const { cell, ed, out, runBtn } = codeCell({ code: initial, lang: b.lang, title: '解答エディタ', key, onChange: (v) => { state.drafts[key] = v; save(); },
@@ -2490,7 +2521,7 @@ function challengeBlock(L, b, bi) {
       for (const r of b.require) { try { if (!new RegExp(r.re).test(stripped)) problems.push(r.msg); } catch (e) {} }
       if (!problems.length) {
         const first = !state.passed[L.id];
-        state.passed[L.id] = true; save(); card.classList.add('is-passed');
+        state.passed[L.id] = true; state.solved[L.id] = code; save(); card.classList.add('is-passed');
         showVerdict('ok', h('b', {}, first ? '正解！ クリアです。' : '正解！'), h('span', { style: 'color:var(--ink)' }, 'クイズに答えたら、下のボタンで次のレッスンへ進みましょう。'));
       } else {
         const kids = [h('b', {}, 'もう少し'), h('ul', {}, problems.map((p) => h('li', {}, p)))];
@@ -2509,6 +2540,24 @@ function challengeBlock(L, b, bi) {
     showVerdict('info', h('b', {}, '解答例をエディタに入れました'), h('span', {}, '読んで理解したら「実行して判定」を押してみましょう。自分で書き直すとさらに身につきます。'));
   });
   return card;
+}
+
+// Collapsible reminder of an earlier lesson's challenge: its prompt and the code the learner wrote (or the model answer)
+function recapPanel(id) {
+  const R = BY_ID[id]; if (!R) return null;
+  const ch = R.blocks.find((x) => x.type === 'challenge'); if (!ch) return null;
+  const mine = state.solved[id] || (state.passed[id] && state.drafts[id + '-ch']) || null;
+  const code = (mine || ch.answer).replace(/\s+$/, '');
+  const body = h('div', { class: 'recap-body' },
+    h('div', { class: 'recap-label' }, '問題'),
+    h('div', { class: 'prose', html: md(ch.prompt) }),
+    h('div', { class: 'recap-label' }, mine ? 'あなたが書いた解答' : '解答例（まだ解いていない問題です）'));
+  const ed = makeEditor(code, ch.lang, null, { readonly: true });
+  body.append(h('div', { class: 'cell-code' }, ed.el));
+  body.append(h('button', { class: 'btn btn-ghost recap-open', type: 'button', onclick: () => openLesson(id) }, 'レッスン' + String(R.index + 1).padStart(2, '0') + 'を開く'));
+  return h('details', { class: 'recap' },
+    h('summary', {}, h('span', { class: 'recap-tag' }, 'おさらい'), h('span', { class: 'recap-ttl' }, String(R.index + 1).padStart(2, '0') + ' ' + R.title + ' の問題'), h('span', { class: 'recap-chev', 'aria-hidden': 'true' })),
+    body);
 }
 
 function quizBlock(L, b) {
