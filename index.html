@@ -2547,11 +2547,11 @@ function recapPanel(id) {
   const R = BY_ID[id]; if (!R) return null;
   const ch = R.blocks.find((x) => x.type === 'challenge'); if (!ch) return null;
   const mine = state.solved[id] || (state.passed[id] && state.drafts[id + '-ch']) || null;
-  const code = (mine || ch.answer).replace(/\s+$/, '');
+  const code = (mine || ch.starter).replace(/\s+$/, '');
   const body = h('div', { class: 'recap-body' },
     h('div', { class: 'recap-label' }, '問題'),
     h('div', { class: 'prose', html: md(ch.prompt) }),
-    h('div', { class: 'recap-label' }, mine ? 'あなたが書いた解答' : '解答例（まだ解いていない問題です）'));
+    h('div', { class: 'recap-label' }, mine ? 'あなたが書いた解答' : '問題のコード（まだ解いていない問題です。レッスンを開いて解いてみましょう）'));
   const ed = makeEditor(code, ch.lang, null, { readonly: true });
   body.append(h('div', { class: 'cell-code' }, ed.el));
   body.append(h('button', { class: 'btn btn-ghost recap-open', type: 'button', onclick: () => openLesson(id) }, 'レッスン' + String(R.index + 1).padStart(2, '0') + 'を開く'));
