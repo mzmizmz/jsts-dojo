@@ -10,14 +10,19 @@
 
 ## 特徴
 
-- コード例を書き換えてその場で実行（Web Worker で実行、5秒で自動停止）
+- コード例を書き換えてその場で実行（Web Worker で実行、5秒で自動停止。実行コードからの通信APIを制限）
 - 練習問題は出力と書き方を自動判定
-- TypeScript は本物のコンパイラ（strict）で型チェックしてから実行。型エラーに日本語の説明つき
+- TypeScript はローカル依存の本物のコンパイラ（strict）で型チェックしてから実行。型エラーに日本語の説明つき
 - スマホ用の記号キーバー
 - 進み具合はブラウザ（localStorage）に保存
 
 ## 使い方
 
-`index.html` 1ファイルだけで動きます。ブラウザで開くか、GitHub Pages で公開してください。
+Node.js 20.19 以降を用意して、以下を実行してください。
 
-GitHub Pages: リポジトリの **Settings → Pages → Branch: `main` / `/ (root)`** を選んで保存すると、数分後に `https://<ユーザー名>.github.io/<リポジトリ名>/` で開けます。
+```sh
+npm install
+npm run dev
+```
+
+本番用ファイルは `npm run build` で `dist/` に生成されます。GitHub Pages で公開する場合は、Pages のビルド元を GitHub Actions に設定し、ビルド成果物の `dist/` を公開してください。
